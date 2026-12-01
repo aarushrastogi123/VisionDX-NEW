@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320" viewBox="0 0 1000 320" role="img" aria-labelledby="title desc">
+<title id="title">VisionDX</title>
+<desc id="desc">An animated, illustrated retinal scan beside a model output preview. All graphics are schematic.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#111e35"/><stop offset="1" stop-color="#080f1d"/></linearGradient>
+  <radialGradient id="fundus"><stop stop-color="#bd6451"/><stop offset="1" stop-color="#492537"/></radialGradient>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#629dba" stroke-opacity=".12"/></pattern>
+  <clipPath id="lens"><circle cx="644" cy="169" r="61"/></clipPath>
+  <style>
+    .scan { animation: scan 4s ease-in-out infinite alternate; }
+    .pulse { animation: pulse 3s ease-out infinite; transform-origin:644px 169px; }
+    @keyframes scan { from { transform:translateY(-53px); } to { transform:translateY(53px); } }
+    @keyframes pulse { from { transform:scale(.83); opacity:.8; } to { transform:scale(1.2); opacity:0; } }
+    @media (prefers-reduced-motion: reduce) { .scan,.pulse { animation:none; } }
+  </style>
+</defs>
+<rect width="1000" height="320" rx="24" fill="#0b1424"/>
+<rect x="1" y="1" width="998" height="318" rx="23" fill="url(#bg)" stroke="#2b4561"/>
+<rect x="22" y="22" width="956" height="276" rx="14" fill="url(#grid)"/>
+<g font-family="system-ui, sans-serif">
+  <text x="52" y="80" fill="#80ebdf" font-size="17" font-weight="600" letter-spacing="2">RETINAL IMAGE CLASSIFICATION</text>
+  <text x="49" y="159" fill="#f1f7ff" font-size="76" font-weight="750">VisionDX</text>
+  <text x="53" y="202" fill="#b7cce2" font-size="23">One fundus image. Seven class scores.</text>
+  <rect x="52" y="232" width="242" height="34" rx="8" fill="#12283a" stroke="#386475"/>
+  <text x="68" y="254" fill="#b2f7eb" font-size="15">ResNet-50 · FastAPI · Next.js</text>
+  <rect x="541" y="48" width="415" height="224" rx="14" fill="#0e1a2b" stroke="#35526e"/>
+  <path d="M541 90H956" stroke="#35526e"/>
+  <circle cx="564" cy="69" r="4" fill="#80ebdf"/>
+  <text x="578" y="74" fill="#cad9ea" font-size="14">Inference preview · illustration</text>
+  <circle cx="644" cy="169" r="64" class="pulse" fill="none" stroke="#80ebdf"/>
+  <circle cx="644" cy="169" r="61" fill="url(#fundus)" stroke="#d48d80"/>
+  <g clip-path="url(#lens)">
+    <path d="M657 168Q632 147 608 143M657 168Q635 179 625 218M657 168Q669 147 687 135M657 168Q668 183 689 193M639 156L628 126M635 181L611 188" fill="none" stroke="#f1ac97" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="657" cy="168" r="5" fill="#ffd1a5"/>
+    <path class="scan" d="M581 169H707" stroke="#9affef" stroke-width="2" opacity=".9"/>
+  </g>
+  <text x="740" y="126" fill="#cad9ea" font-size="14">CLASS SCORES</text>
+  <path d="M741 146H918M741 159H918M741 172H918M741 185H918M741 198H918M741 211H918M741 224H918" stroke="#243c53" stroke-width="6" stroke-linecap="round"/>
+  <path d="M741 146H773M741 159H760M741 172H786M741 198H764M741 211H753M741 224H772" stroke="#5989a0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M741 185H896" stroke="#80ebdf" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
