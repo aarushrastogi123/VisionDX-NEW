@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="110" viewBox="0 0 900 110" role="img" aria-label="Train split, Select checkpoint, Test split">
+<style>
+.spark { animation: move 4s ease-in-out infinite; }
+@keyframes move { 0%,100% { transform:translateX(0); opacity:.55 } 50% { transform:translateX(560px); opacity:1 } }
+@media(prefers-reduced-motion:reduce) { .spark { animation:none } }
+</style>
+<rect x="1" y="1" width="898" height="108" rx="18" fill="#0e192c" stroke="#334866"/>
+<path d="M170 39H730" fill="none" stroke="#a7b8ff" stroke-opacity=".42" stroke-width="2" stroke-dasharray="5 6"/>
+<circle class="spark" cx="170" cy="39" r="5" fill="#a7b8ff"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" font-size="21" font-weight="600" fill="#e7f0ff">
+<circle cx="170" cy="39" r="10" fill="#14243c" stroke="#a7b8ff" stroke-width="2"/><text x="170" y="82">Train split</text><circle cx="450" cy="39" r="10" fill="#14243c" stroke="#a7b8ff" stroke-width="2"/><text x="450" y="82">Select checkpoint</text><circle cx="730" cy="39" r="10" fill="#14243c" stroke="#a7b8ff" stroke-width="2"/><text x="730" y="82">Test split</text>
+</g></svg>
