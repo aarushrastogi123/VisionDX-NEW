@@ -1,21 +1,28 @@
-# VisionDX
+# 👁️ VisionDX
 
 ![Animated VisionDX preview showing an illustrated retinal scan and seven class-score bars](docs/visiondx-animated-preview.svg)
 
+[![Next.js](https://img.shields.io/badge/Next.js-111827?style=for-the-badge&logo=nextdotjs&logoColor=white)](visiondx-new/package.json)
+[![PyTorch](https://img.shields.io/badge/PyTorch-b83825?style=for-the-badge&logo=pytorch&logoColor=white)](visiondx-new/ml-backend/app.py)
+[![FastAPI](https://img.shields.io/badge/FastAPI-007b73?style=for-the-badge&logo=fastapi&logoColor=white)](visiondx-new/ml-backend/app.py)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-385e92?style=for-the-badge&logo=postgresql&logoColor=white)](visiondx-new/prisma/schema.prisma)
+
 **VisionDX turns a retinal fundus image into a predicted class, a confidence score, and a chart of all seven class scores.** It combines a PyTorch ResNet-50 model with a FastAPI service and a Next.js interface.
 
-[Preview the frontend](https://visiondx.vercel.app/) · [Run a prediction locally](#run-a-prediction-locally) · [See offline evaluation](#offline-evaluation)
+[Preview the frontend](https://visiondx.vercel.app/) · [Run a prediction locally](#-run-a-prediction-locally) · [See offline evaluation](#-offline-evaluation)
 
-> **Deployment and data availability**  
+> **📌 Deployment and data availability**  
 > The Next.js frontend is live on Vercel. The FastAPI backend runs locally, so the hosted site showcases the interface. To generate predictions, run the local backend. The training and evaluation datasets and sample retinal images are not included in this repository. The animation above is an illustration.
 
-## What you can explore
+## 🔍 What you can explore
 
-- **Image classification.** See how the model scores age-related macular degeneration, cataract, diabetic retinopathy, glaucoma, hypertensive retinopathy, normal fundus, and pathological myopia.
-- **Prediction history.** Sign in to save and revisit your five most recent results.
-- **Inference API.** Send an image through FastAPI’s interactive docs and inspect the returned class scores.
+- 🩻 **Image classification.** See how the model scores age-related macular degeneration, cataract, diabetic retinopathy, glaucoma, hypertensive retinopathy, normal fundus, and pathological myopia.
+- 🗂️ **Prediction history.** Sign in to save and revisit your five most recent results.
+- ⚡ **Inference API.** Send an image through FastAPI’s interactive docs and inspect the returned class scores.
 
-## Offline evaluation
+## 📊 Offline evaluation
+
+![Evaluation pipeline from training split to checkpoint selection to test split](docs/visiondx-evaluation-motion.svg)
 
 | Metric | Reported result |
 | --- | ---: |
@@ -27,7 +34,9 @@
 
 The checkpoint was selected using validation accuracy. These results describe the project’s dataset splits. VisionDX is for educational use. Consult a qualified clinician for medical decisions.
 
-## How it works
+## 🧩 How it works
+
+![Inference workflow from image upload to classification to class scores](docs/visiondx-workflow-motion.svg)
 
 ```mermaid
 flowchart LR
@@ -39,7 +48,9 @@ flowchart LR
 
 [Inference service](visiondx-new/ml-backend/app.py) · [Upload interface](visiondx-new/app/components/ImageUpload.tsx) · [Database schema](visiondx-new/prisma/schema.prisma)
 
-## Run a prediction locally
+## 🚀 Run a prediction locally
+
+![Local quickstart from starting FastAPI to uploading an image and reading scores](docs/visiondx-local-motion.svg)
 
 1. Clone the repository and create a Python virtual environment.
 
@@ -79,8 +90,8 @@ Open [http://localhost:4317](http://localhost:4317) to try the upload flow.
 
 </details>
 
-## Follow VisionDX
+## ⭐ Follow VisionDX
 
-If VisionDX helped you see how a PyTorch model fits into a web app, **star the repo** to follow updates. If you hit a setup snag or have feedback on the results screen, [open an issue](https://github.com/aarushrastogi123/VisionDX-NEW/issues/new).
+If VisionDX helped you see how a PyTorch model fits into a web app, **give the repo a star** to follow updates. If you hit a setup snag or have feedback on the results screen, [open an issue](https://github.com/aarushrastogi123/VisionDX-NEW/issues/new).
 
 Built by [Aarush Rastogi](https://github.com/aarushrastogi123).
