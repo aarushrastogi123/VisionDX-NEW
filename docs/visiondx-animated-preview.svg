@@ -7,11 +7,13 @@
   <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#629dba" stroke-opacity=".12"/></pattern>
   <clipPath id="lens"><circle cx="644" cy="169" r="61"/></clipPath>
   <style>
+    .scores { animation: scores 3.6s ease-in-out infinite alternate; transform-origin:741px 185px; }
+    @keyframes scores { from { transform:scaleX(.48); opacity:.72; } to { transform:scaleX(1); opacity:1; } }
     .scan { animation: scan 4s ease-in-out infinite alternate; }
     .pulse { animation: pulse 3s ease-out infinite; transform-origin:644px 169px; }
     @keyframes scan { from { transform:translateY(-53px); } to { transform:translateY(53px); } }
     @keyframes pulse { from { transform:scale(.83); opacity:.8; } to { transform:scale(1.2); opacity:0; } }
-    @media (prefers-reduced-motion: reduce) { .scan,.pulse { animation:none; } }
+    @media (prefers-reduced-motion: reduce) { .scan,.pulse,.scores { animation:none; } }
   </style>
 </defs>
 <rect width="1000" height="320" rx="24" fill="#0b1424"/>
@@ -37,6 +39,6 @@
   <text x="740" y="126" fill="#cad9ea" font-size="14">CLASS SCORES</text>
   <path d="M741 146H918M741 159H918M741 172H918M741 185H918M741 198H918M741 211H918M741 224H918" stroke="#243c53" stroke-width="6" stroke-linecap="round"/>
   <path d="M741 146H773M741 159H760M741 172H786M741 198H764M741 211H753M741 224H772" stroke="#5989a0" stroke-width="6" stroke-linecap="round"/>
-  <path d="M741 185H896" stroke="#80ebdf" stroke-width="6" stroke-linecap="round"/>
+  <path class="scores" d="M741 185H896" stroke="#80ebdf" stroke-width="6" stroke-linecap="round"/>
 </g>
 </svg>
