@@ -82,17 +82,17 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-28">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-cyan-100/20 bg-white/[0.07] px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#61cce5] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#75e3df] shadow-[0_0_12px_rgba(255,200,87,0.8)]" />
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#67e6df] shadow-[0_0_12px_rgba(80,230,220,0.8)]" />
               Retinal image research tool
             </p>
             <h1 className="mt-7 max-w-[12ch] font-serif text-[clamp(3rem,7vw,5.6rem)] leading-[0.98] tracking-[-0.055em] text-[#edf8fa]">
-              A clearer view, <span className="bg-gradient-to-r from-[#75e3df] to-[#61cce5] bg-clip-text text-transparent">one image at a time.</span>
+              A clearer view, <span className="bg-gradient-to-r from-[#75eee6] via-[#61cce5] to-[#bd9cf5] bg-clip-text text-transparent">one image at a time.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#bdd0d8] sm:text-lg sm:leading-8">
               Explore an AI-assisted retinal image classification workflow. Upload a fundus image, review the model’s output, and save results to your account.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <a href="#analysis" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#75e3df] to-[#8bf2ed] px-6 py-3 text-sm font-semibold text-[#06121c] shadow-[0_12px_34px_rgba(255,200,87,0.2)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#75e3df]">
+              <a href="#analysis" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#5be5df] via-[#38cbd2] to-[#549de6] px-6 py-3 text-sm font-semibold text-[#04151e] shadow-[0_12px_34px_rgba(39,197,207,0.22)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a7fff9]">
                 Begin an analysis <span aria-hidden="true">→</span>
               </a>
               <a href="#how-it-works" className="gl-glass inline-flex min-h-12 items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold text-[#edf8fa] transition-colors hover:border-cyan-100/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8cf3ec]">See how it works</a>

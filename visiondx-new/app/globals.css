@@ -165,7 +165,7 @@ body {
 }
 
 .vision-glass-input {
-  background: rgba(5, 18, 28, 0.76);
+  background: rgba(4, 18, 29, 0.48);
   border: 1px solid rgba(42, 195, 207, 0.2);
   color: #edf8fa;
   -webkit-backdrop-filter: blur(18px) saturate(145%);
@@ -178,7 +178,7 @@ body {
 }
 
 .vision-glass-input:disabled {
-  background: rgba(20, 48, 64, 0.66);
+  background: rgba(255, 255, 255, 0.04);
   color: #94aeb8;
 }
 
