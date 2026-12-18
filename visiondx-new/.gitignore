@@ -45,6 +45,7 @@ __pycache__/
 # Environment variables
 .env
 .env.local
+.visiondx-signing.pem
 
 # vercel
 .vercel

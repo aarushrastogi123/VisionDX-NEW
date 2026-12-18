@@ -135,12 +135,19 @@ export default function ImageUpload() {
     setSaveMessage("");
 
     try {
-      const formData = new FormData();
-
-      formData.append(
-        "file",
-        selectedFile
-      );
+      if (selectedFile.size > 16 * 1024 * 1024) {
+        throw new Error("Choose an image up to 16 MiB.");
+      }
+      const hash = await crypto.subtle.digest("SHA-256", await selectedFile.arrayBuffer());
+      const digest = Array.from(new Uint8Array(hash), (byte) =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+      const ticket = await fetch("/api/upload-ticket", {
+        method: "POST",
+        headers: { "x-image-sha256": digest },
+      });
+      if (!ticket.ok) throw new Error("Cannot authorize upload. Please try again.");
+      const { token } = await ticket.json();
 
       const baseUrl = (
         process.env.NEXT_PUBLIC_API_URL ||
@@ -152,18 +159,31 @@ export default function ImageUpload() {
         {
           method: "POST",
           headers: {
+            Authorization: `Bearer ${token}`,
             "ngrok-skip-browser-warning": "true",
           },
-          body: formData,
+          redirect: "error",
+          credentials: "omit",
+          body: selectedFile,
         }
       );
 
-      const result = await response.json();
+      const contentType =
+        response.headers.get("content-type") || "";
+      const result = contentType.includes("application/json")
+        ? await response.json()
+        : null;
 
       if (!response.ok) {
         throw new Error(
-          result.detail ||
-          "Failed to analyze image."
+          result?.detail ||
+          `Backend request failed (${response.status}).`
+        );
+      }
+
+      if (!result) {
+        throw new Error(
+          "Unexpected non-JSON response from the inference backend."
         );
       }
 

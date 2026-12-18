@@ -18,7 +18,7 @@
 
 - 🩻 **Image classification.** See how the model scores age-related macular degeneration, cataract, diabetic retinopathy, glaucoma, hypertensive retinopathy, normal fundus, and pathological myopia.
 - 🗂️ **Prediction history.** Sign in to save and revisit your five most recent results.
-- ⚡ **Inference API.** Send an image through FastAPI’s interactive docs and inspect the returned class scores.
+- ⚡ **Inference API.** Use the frontend to authorize a single image upload and inspect the returned class scores.
 
 ## 📊 Offline evaluation
 
@@ -64,10 +64,11 @@ flowchart LR
 
    ```bash
    python -m pip install -r requirements.txt
-   python -m uvicorn app:app --host 127.0.0.1 --port 8001
+   python -c "import secrets; open('../.env.local','x').write('INFERENCE_SECRET='+secrets.token_hex(32)+'\n')"
+   python app.py
    ```
 
-3. Open [FastAPI’s interactive docs](http://127.0.0.1:8001/docs), expand `POST /predict`, and upload a retinal fundus image you have permission to use.
+3. Check [backend health](http://127.0.0.1:8001/health) and start the frontend below. Upload only images you have permission to use. See [backend setup](visiondx-new/ml-backend/README.md) if you already have an environment file.
 
 <details>
 <summary>Run the Next.js app with accounts and prediction history</summary>

@@ -1,14 +1,25 @@
 # VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi
-import io
+import hashlib
+import asyncio
+from io import BytesIO
+from urllib.request import urlopen
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+from starlette.concurrency import run_in_threadpool
+import re
+import time
+import os
 from pathlib import Path
 
 import torch
 import torch.nn as nn
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from PIL import Image
+from fastapi.responses import JSONResponse
+from PIL import Image, UnidentifiedImageError
 
 from torchvision import models, transforms
 
@@ -39,35 +50,106 @@ device = torch.device(
 # FASTAPI APP
 # ============================================================
 
-app = FastAPI(
-    title="VisionDX API",
-    description="AI-powered retinal image classification API",
-    version="1.0.0"
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+ORIGINS = (
+    "http://localhost:4317",
+    "http://127.0.0.1:4317",
+    "https://visiondx.vercel.app",
 )
+MAX_BYTES = 16 * 1024 * 1024
+used = {}
 
 
-# ============================================================
-# CORS
-# ============================================================
+def load_key():
+    key = os.getenv("INFERENCE_SECRET")
+    local = BASE_DIR.parent / ".env.local"
+    if not key and local.is_file():
+        key = next((line.split("=", 1)[1] for line in local.read_text().splitlines()
+                    if line.startswith("INFERENCE_SECRET=")), None)
+    if not key or not re.fullmatch("[0-9a-f]{64}", key):
+        raise RuntimeError("Set a 32-byte hex INFERENCE_SECRET")
+    return Ed25519PrivateKey.from_private_bytes(bytes.fromhex(key)).public_key()
+
+
+KEY = load_key()
+PRODUCTION = "https://visiondx.vercel.app"
+key_lock = asyncio.Lock()
+cached_key = None
+refresh_at = 0
+
+
+def fetch_key():
+    url = PRODUCTION + "/api/upload-ticket"
+    with urlopen(url, timeout=5) as response:
+        if response.geturl() != url:
+            raise ValueError("Unexpected key location")
+        key = load_pem_public_key(response.read(256))
+        if not isinstance(key, Ed25519PublicKey):
+            raise ValueError("Unexpected key type")
+        return key
+
+
+async def production_key():
+    global cached_key, refresh_at
+    async with key_lock:
+        if time.monotonic() >= refresh_at:
+            cached_key = None
+            refresh_at = time.monotonic() + 5
+            cached_key = await run_in_threadpool(fetch_key)
+            refresh_at = time.monotonic() + 30
+        if cached_key is None:
+            raise ValueError("Signing key unavailable")
+        return cached_key
+
+
+@app.middleware("http")
+async def authorize(request: Request, call_next):
+    # Check before reading the body. Uvicorn runs a single worker.
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in ORIGINS:
+        return JSONResponse({"detail": "Origin denied."}, 403)
+    if request.url.path == "/predict" and request.method == "POST":
+        if origin not in ORIGINS:
+            return JSONResponse({"detail": "Missing origin."}, 403)
+        auth = request.headers.get("authorization", "")
+        match = re.fullmatch(r"Bearer ([0-9]{10})[.]([a-f0-9]{32})[.]([a-f0-9]{64})[.]([a-f0-9]{128})", auth)
+        if not match:
+            return JSONResponse({"detail": "Upload authorization required."}, 401)
+        expiry, nonce, digest, signature = match.groups()
+        now = int(time.time())
+        payload = f"{origin}.{expiry}.{nonce}.{digest}".encode()
+        try:
+            key = await production_key() if origin == PRODUCTION else KEY
+            key.verify(bytes.fromhex(signature), payload)
+        except (OSError, ValueError):
+            return JSONResponse({"detail": "Authorization unavailable."}, 503)
+        except InvalidSignature:
+            return JSONResponse({"detail": "Invalid upload."}, 401)
+        if not now < int(expiry) <= now + 120:
+            return JSONResponse({"detail": "Invalid or expired upload."}, 401)
+        for item in list(used):
+            if used[item] <= now:
+                del used[item]
+        if nonce in used:
+            return JSONResponse({"detail": "Upload already used."}, 401)
+        if len(used) >= 60:
+            return JSONResponse({"detail": "Too many uploads. Try again later."}, 429)
+        length = request.headers.get("content-length", "")
+        if not re.fullmatch("[0-9]{1,8}", length) or not 0 < int(length) <= MAX_BYTES:
+            return JSONResponse({"detail": "Choose an image up to 16 MiB."}, 413)
+        used[nonce] = int(expiry)
+        request.state.digest = digest
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:3001",
-        "http://127.0.0.1:3001",
-        "http://localhost:4317",
-        "http://127.0.0.1:4317",
-        "https://visiondx.vercel.app",
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type", "ngrok-skip-browser-warning"],
 )
 
 
-# ============================================================
 # IMAGE TRANSFORM
 # Must match validation/testing transform
 # ============================================================
@@ -104,7 +186,8 @@ if not MODEL_PATH.exists():
 
 checkpoint = torch.load(
     MODEL_PATH,
-    map_location=device
+    map_location=device,
+    weights_only=True
 )
 
 
@@ -153,82 +236,31 @@ print("=" * 60)
 
 
 # ============================================================
-# ROOT ENDPOINT
-# ============================================================
-
-@app.get("/")
-def home():
-
-    return {
-        "message": "VisionDX API is running",
-        "device": str(device),
-        "classes": class_names
-    }
-
-
-# ============================================================
-# HEALTH CHECK
-# ============================================================
-
 @app.get("/health")
 def health():
+    return {"status": "healthy"}
 
-    return {
-        "status": "healthy",
-        "model_loaded": True,
-        "device": str(device)
-    }
-
-
-# ============================================================
-# PREDICT ENDPOINT
-# ============================================================
 
 @app.post("/predict")
-async def predict(
-    file: UploadFile = File(...)
-):
-
-    # --------------------------------------------------------
-    # Validate file type
-    # --------------------------------------------------------
-
-    allowed_types = [
-        "image/jpeg",
-        "image/jpg",
-        "image/png"
-    ]
+async def predict(request: Request):
+    if request.headers.get("content-type") not in ("image/png", "image/jpeg", "image/jpg"):
+        raise HTTPException(415, "Choose a PNG or JPEG image.")
+    data = await request.body()
+    if hashlib.sha256(data).hexdigest() != request.state.digest:
+        raise HTTPException(400, "Image does not match upload authorization.")
+    return await run_in_threadpool(classify, data)
 
 
-    if file.content_type not in allowed_types:
-
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Invalid file type. "
-                "Please upload a JPG, JPEG, or PNG image."
-            )
-        )
-
+def classify(data):
+    try:
+        with Image.open(BytesIO(data), formats=["JPEG", "PNG"]) as source:
+            if source.width * source.height > 25_000_000:
+                raise HTTPException(413, "Image exceeds 25 megapixels.")
+            image = source.convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
+        raise HTTPException(400, "Invalid image.") from None
 
     try:
-
-        # ----------------------------------------------------
-        # Read uploaded image
-        # ----------------------------------------------------
-
-        image_bytes = await file.read()
-
-
-        image = Image.open(
-            io.BytesIO(image_bytes)
-        ).convert("RGB")
-
-
-        # ----------------------------------------------------
-        # Transform image
-        # ----------------------------------------------------
-
         image_tensor = transform(
             image
         )
@@ -316,24 +348,11 @@ async def predict(
         }
 
 
-    except Exception as error:
+    except RuntimeError:
+        raise HTTPException(500, "Error processing image.") from None
 
-        print(
-            f"Prediction error: {error}"
-        )
-
-
-        raise HTTPException(
-            status_code=500,
-            detail="Error processing image."
-        )
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(
-    "app:app",
-    host="127.0.0.1",
-    port=8001,
-    reload=True
-)
+    uvicorn.run(app, host="127.0.0.1", port=8001, limit_concurrency=8, proxy_headers=False)
