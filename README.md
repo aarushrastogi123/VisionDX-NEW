@@ -78,7 +78,6 @@ From the checkout root, open a second terminal. Run `cd visiondx-new` and `npm i
 ```dotenv
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/visiondx"
 JWT_SECRET="replace-with-a-long-random-secret"
-NEXT_PUBLIC_API_URL="http://127.0.0.1:8001"
 ```
 
 ```bash
@@ -88,6 +87,8 @@ npm run dev
 ```
 
 Open [http://localhost:4317](http://localhost:4317) to try the upload flow.
+Both the local and deployed pages send inference requests to the browser's
+own computer at 127.0.0.1:8001. Each user needs a running local backend.
 
 </details>
 

@@ -18,9 +18,9 @@ each production build. Only the ticket function needs the private key. Never
 distribute build artifacts or commit .visiondx-signing.pem. The backend reads
 the public key over HTTPS from https://visiondx.vercel.app/api/upload-ticket
 and caches it for 30 seconds. Retry after that interval following a redeploy.
-Set NEXT_PUBLIC_API_URL to your reserved HTTPS ngrok endpoint and redeploy.
-Start ngrok with `ngrok http http://127.0.0.1:8001 --url=YOUR_HTTPS_URL --inspect=false`.
-Stop the tunnel when the demo is offline. Local development does not require it.
+The deployed page sends predictions directly to 127.0.0.1:8001 on the
+visitor's computer. Run the backend there and allow local network access
+if the browser prompts. The service has no public endpoint.
 
 The frontend hashes the selected image and requests a 90-second upload ticket
 from POST /api/upload-ticket. It sends the original PNG or JPEG body directly
@@ -33,4 +33,4 @@ Use private access controls before handling sensitive data.
 
 Run `node test-upload.mjs http://localhost:4317 http://127.0.0.1:8001` for
 synthetic inference and access checks. For production pass the deployed frontend
-and the HTTPS tunnel URL as the two arguments.
+and http://127.0.0.1:8001 as the two arguments.

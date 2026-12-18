@@ -146,7 +146,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGINS,
     allow_methods=["GET", "POST"],
-    allow_headers=["Authorization", "Content-Type", "ngrok-skip-browser-warning"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 

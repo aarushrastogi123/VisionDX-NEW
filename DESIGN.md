@@ -24,16 +24,14 @@ graph TD
         PostgresDB[("PostgreSQL Database (Prisma Postgres / Supabase)")]
     end
 
-    subgraph "Inference & Deep Learning Tier (Local / GPU / ngrok)"
-        NgrokTunnel["ngrok Public HTTPS Tunnel"]
+    subgraph "Inference & Deep Learning Tier (Local / GPU)"
         FastAPIServer["FastAPI ML Microservice (Port 8001)"]
         PyTorchModel["ResNet-50 PyTorch Model (7 Classes)"]
     end
 
     User -->|"Visits https://visiondx.vercel.app"| NextApp
     NextApp --> ClientComp
-    ClientComp -->|"1. POST /predict (Multipart Image)"| NgrokTunnel
-    NgrokTunnel --> FastAPIServer
+    ClientComp -->|"1. POST /predict (signed image)"| FastAPIServer
     FastAPIServer --> PyTorchModel
     PyTorchModel -->|"Softmax Probabilities & Prediction"| FastAPIServer
     FastAPIServer -->|"JSON Diagnosis Response"| ClientComp
@@ -55,7 +53,6 @@ graph TD
 | **Auth & Security** | JWT (`jose`), HTTP-only Cookies, Bcryptjs | Stateless session management and password hashing |
 | **ML Microservice** | FastAPI, Uvicorn, Python 3.13, Pillow | High-throughput asynchronous REST API for model serving |
 | **Machine Learning** | PyTorch 2.x, Torchvision (ResNet-50) | Custom-head convolutional neural network trained on retinal fundus images |
-| **Networking & Tunneling**| ngrok (Secure HTTPS Reverse Tunnel) | Bridges cloud-hosted frontend (Vercel) to local inference compute |
 
 ---
 
@@ -97,8 +94,8 @@ $$\text{Input Image} \longrightarrow \text{Resize}(224, 224) \longrightarrow \te
 Performs real-time deep learning inference on an uploaded retinal fundus image.
 
 * **Headers:**
-  * `Content-Type: multipart/form-data`
-  * `ngrok-skip-browser-warning: true` *(for ngrok tunnels)*
+  * `Content-Type: image/png or image/jpeg`
+  * `Authorization: Bearer <single-use ticket>`
 * **Request Body:**
   * `file`: Binary image file (`image/jpeg`, `image/png`)
 * **Response Contract (200 OK):**
@@ -184,7 +181,7 @@ sequenceDiagram
     autonumber
     actor User as Clinician / Patient
     participant Browser as Client Browser (Next.js UI)
-    participant FastAPI as FastAPI Inference Engine (ngrok)
+    participant FastAPI as FastAPI Inference Engine (local)
     participant Model as ResNet-50 PyTorch
     participant NextAPI as Next.js API (/api/predict)
     participant DB as PostgreSQL (Prisma)
@@ -192,7 +189,7 @@ sequenceDiagram
     User->>Browser: Selects Retinal Image (.png/.jpg)
     Browser->>Browser: Generates local object preview URL
     User->>Browser: Clicks "Analyze Image"
-    Browser->>FastAPI: POST /predict (multipart/form-data)
+    Browser->>FastAPI: POST /predict (signed PNG or JPEG)
     FastAPI->>Model: Tensor Batch [1, 3, 224, 224]
     Model-->>FastAPI: Softmax Probabilities across 7 Classes
     FastAPI-->>Browser: JSON { prediction, confidence, all_predictions }
@@ -219,9 +216,8 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | `DATABASE_URL` | Server-only | Vercel / Local `.env` | Connection string for PostgreSQL database |
 | `JWT_SECRET` | Server-only | Vercel / Local `.env` | Secret key for signing and verifying user session JWTs |
-| `NEXT_PUBLIC_API_URL` | Client & Server | Vercel / Local `.env` | Public HTTPS base URL for ML backend (`ngrok` tunnel or cloud endpoint) |
 
 ### Key Security Controls
 * **CORS Protection:** Explicit whitelist in FastAPI restricting allowed origins (`https://visiondx.vercel.app`, `localhost:3000`).
 * **Session Integrity:** JWT stored in `HttpOnly`, `SameSite=Lax`, `Secure` cookies to mitigate XSS attacks.
-* **Input Validation:** Multipart type verification (`image/jpeg`, `image/png`) and dimension normalization prior to feeding tensors into model memory.
+* **Input Validation:** Image type verification (`image/jpeg`, `image/png`) and dimension normalization prior to feeding tensors into model memory.

@@ -30,13 +30,12 @@ graph LR
     end
 
     subgraph "4. Networking & Deployment"
-        Ngrok["ngrok Tunnel"]
         Vercel["Vercel Cloud"]
     end
 
     NextJS --> Jose & Prisma
     Prisma --> Postgres
-    NextJS -->|"HTTPS Tunnel"| Ngrok --> FastAPI
+    NextJS -->|"Browser loopback"| FastAPI
     FastAPI --> PyTorch & Torchvision
 ```
 
@@ -67,7 +66,7 @@ graph LR
 ### 🔹 Pillow (PIL) & NumPy
 * **What it is:** Python Imaging Library and high-performance numerical array library.
 * **Where it is used:**
-  * [`visiondx-new/ml-backend/app.py`](file:///c:/Users/Aarush/OneDrive/Desktop/VisionDX-NEW/visiondx-new/ml-backend/app.py#L182) — Reads incoming multipart bytes from `UploadFile` and converts to standard RGB.
+  * [`visiondx-new/ml-backend/app.py`](file:///c:/Users/Aarush/OneDrive/Desktop/VisionDX-NEW/visiondx-new/ml-backend/app.py#L182) — Reads a signed image body and converts to standard RGB.
   * [`visiondx-new/ml-backend/dataset.py`](file:///c:/Users/Aarush/OneDrive/Desktop/VisionDX-NEW/visiondx-new/ml-backend/dataset.py) — Loads and augments training images.
 * **Why it was chosen:**
   * Efficiently handles corrupted headers, EXIF orientation, and multi-channel image decoding before PyTorch tensor transforms.
@@ -83,7 +82,7 @@ graph LR
 * **Why it was chosen:**
   * **Asynchronous Speed:** Built on Starlette and Pydantic, providing sub-millisecond route handling alongside CPU/GPU inference.
   * **Automatic OpenAPI / Swagger Docs:** Generates interactive `/docs` UI for testing predictions without extra tooling.
-  * **Native Multipart Streaming:** Handles heavy raw medical image uploads via `python-multipart` with minimal memory footprint.
+  * **Signed uploads:** Verifies the ticket and image digest before inference.
 
 ### 🔹 Uvicorn
 * **What it is:** An ultra-fast ASGI (Asynchronous Server Gateway Interface) web server implementation for Python.
@@ -151,15 +150,10 @@ graph LR
 
 ---
 
-## 5. Networking, Tunneling & Cloud Infrastructure
+## 5. Networking & Cloud Infrastructure
 
-### 🔹 ngrok (Secure HTTPS Reverse Tunnel)
-* **What it is:** Ingress reverse proxy providing public HTTPS endpoints for local servers.
-* **Where it is used:**
-  * Connects `https://visiondx.vercel.app` (cloud) to `http://127.0.0.1:8001` (local ML backend).
-* **Why it was chosen:**
-  * **Eliminates Mixed-Content Browser Blocking:** Browsers block requests from HTTPS sites to local HTTP URLs (`http://127.0.0.1`). ngrok provides valid TLS certificates.
-  * **Instant Live Demo Workflow:** Enables live real-time model inference from any external laptop or phone without needing expensive cloud GPU hosting during testing and demonstrations.
+### Local inference
+The browser sends signed uploads directly to 127.0.0.1:8001 on the same computer. Vercel hosts the frontend and ticket issuer only.
 
 ### 🔹 Vercel Platform
 * **What it is:** Global cloud platform for serverless frontend applications.
@@ -181,4 +175,3 @@ graph LR
 | **Prisma + PostgreSQL**| Database | `prisma/schema.prisma` | Strongly typed relational storage + auto history pruning |
 | **TailwindCSS v4** | UI Design | `app/globals.css` | Modern glassmorphism, responsive grid, zero CSS bloat |
 | **jose + bcryptjs** | Security | `lib/auth.ts` | Edge-compatible JWT verification & password hashing |
-| **ngrok** | Networking | CLI Tunnel (`port 8001`) | Public HTTPS bridge connecting cloud frontend to local AI |

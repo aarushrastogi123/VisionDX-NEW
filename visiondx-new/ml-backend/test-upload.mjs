@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const [origin, api] = process.argv.slice(2);
 const url = api + "/predict";
-const headers = { origin, "ngrok-skip-browser-warning": "true" };
+const headers = { origin };
 
 async function check(path, status, method, fields, body) {
   const res = await fetch(path, { method, headers: fields, body, redirect: "error" });
@@ -20,7 +20,7 @@ for (const path of ["/", "/docs", "/redoc", "/openapi.json"]) {
   await check(api + path, 404, "GET", headers);
 }
 const cors = { origin, "Access-Control-Request-Method": "POST",
-  "Access-Control-Request-Headers": "authorization,content-type,ngrok-skip-browser-warning" };
+  "Access-Control-Request-Headers": "authorization,content-type" };
 await check(url, 200, "OPTIONS", cors);
 for (const other of ["https://visiondx-preview.vercel.app", "http://localhost:3000"]) {
   await check(url, 400, "OPTIONS", { ...cors, origin: other });

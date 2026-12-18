@@ -149,24 +149,20 @@ export default function ImageUpload() {
       if (!ticket.ok) throw new Error("Cannot authorize upload. Please try again.");
       const { token } = await ticket.json();
 
-      const baseUrl = (
-        process.env.NEXT_PUBLIC_API_URL ||
-        "http://127.0.0.1:8001"
-      ).replace(/\/+$/, "");
-
       const response = await fetch(
-        `${baseUrl}/predict`,
+        "http://127.0.0.1:8001/predict",
         {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
-            "ngrok-skip-browser-warning": "true",
           },
           redirect: "error",
           credentials: "omit",
           body: selectedFile,
         }
-      );
+      ).catch(() => {
+        throw new Error("Start the VisionDX backend on this computer and allow local network access in your browser.");
+      });
 
       const contentType =
         response.headers.get("content-type") || "";
