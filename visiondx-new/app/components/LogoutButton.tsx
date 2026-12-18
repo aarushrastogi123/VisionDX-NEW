@@ -1,3 +1,4 @@
+/* VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi */
 "use client";
 
 import { useRouter } from "next/navigation";

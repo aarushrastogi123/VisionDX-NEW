@@ -1,3 +1,4 @@
+# VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi
 import io
 from pathlib import Path
 

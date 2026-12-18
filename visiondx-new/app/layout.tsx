@@ -1,3 +1,4 @@
+/* VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi */
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -13,6 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  authors: [{ name: "Aarush Rastogi" }],
+  creator: "Aarush Rastogi",
+  other: { copyright: "© 2026 Aarush Rastogi" },
   metadataBase: new URL("https://visiondx.vercel.app"),
   title: "VisionDX | Retinal Image Research Tool",
   description:

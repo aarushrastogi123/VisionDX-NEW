@@ -1,3 +1,4 @@
+# VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi
 from pathlib import Path
 
 DATASET_PATH = Path("../dataset/Retinal Fundus Images")

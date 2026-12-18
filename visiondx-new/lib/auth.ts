@@ -1,3 +1,4 @@
+/* VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi */
 import { SignJWT, jwtVerify } from "jose";
 
 const secretKey = process.env.JWT_SECRET;

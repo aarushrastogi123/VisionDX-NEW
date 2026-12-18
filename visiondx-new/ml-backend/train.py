@@ -1,3 +1,4 @@
+# VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -430,6 +431,8 @@ for epoch in range(NUM_EPOCHS):
 
         torch.save(
             {
+                "author": "Aarush Rastogi",
+                "copyright": "Copyright (c) 2026 Aarush Rastogi",
                 "model_state_dict":
                     model.state_dict(),
 

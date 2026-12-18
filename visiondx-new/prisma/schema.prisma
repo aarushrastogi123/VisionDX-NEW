@@ -1,3 +1,4 @@
+// VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi
 generator client {
   provider = "prisma-client"
   output   = "../app/generated/prisma"

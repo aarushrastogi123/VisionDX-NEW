@@ -1,3 +1,4 @@
+/* VisionDX | Designed and developed by Aarush Rastogi | Copyright (c) 2026 Aarush Rastogi */
 import ImageUpload from "./components/ImageUpload";
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/auth";
